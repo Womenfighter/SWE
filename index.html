@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ဆွေ - DIY & Electronic ပစ္စည်းအရောင်းဆိုင်</title>
+  <style>
+    :root {
+      --primary: #d32f2f;
+      --accent: #f57c00;
+      --bg: #fff8f3;
+      --card-bg: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', 'Myanmar Text', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      text-align: center;
+      padding: 22px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25);
+    }
+    header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: 0.5px; }
+    header p { font-size: 0.9rem; opacity: 0.95; margin-top: 4px; }
+
+    /* Search & Filter */
+    .controls {
+      max-width: 960px;
+      margin: 16px auto 10px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #ffd8b8;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      background: white;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .cat-btn {
+      background: white;
+      border: 1px solid #ffd8b8;
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* Product Grid */
+    .grid {
+      max-width: 960px;
+      margin: 10px auto;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #ffe8d6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #fdfdfd;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: white;
+    }
+    .badge.in { background: #2e7d32; }
+    .badge.out { background: #757575; }
+
+    .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .cat-tag { font-size: 0.72rem; color: var(--accent); font-weight: bold; }
+    .title { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+
+    .actions { display: flex; gap: 6px; margin-top: 6px; }
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: white;
+    }
+    .btn-msg { background: #0084ff; }
+    .btn-call { background: #2e7d32; }
+
+    .status-msg { text-align: center; padding: 40px 16px; color: var(--muted); grid-column: 1 / -1; }
+
+    /* Image Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ဆွေ (DIY & ELECTRONIC)</h1>
+    <p>မြိုင်မြို့နယ်၊ ဓမ္မသာရကျေးရွာ • ကုန်ပစ္စည်းနှင့် ဈေးနှုန်းစာရင်း</p>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ပစ္စည်းအမည် ရှာဖွေရန်...">
+    <div class="categories" id="categoryBar"></div>
+  </div>
+
+  <div class="grid" id="productGrid">
+    <div class="status-msg">ပစ္စည်းစာရင်းများ ရယူနေပါသည်...</div>
+  </div>
+
+  <div class="modal" id="imgModal" onclick="this.classList.remove('open')">
+    <img id="modalImg" src="" alt="Preview">
+  </div>
+
+  <script>
+    // ==========================================
+    // ၁။ ဒီနေရာ (၃) ခုကို မိမိအချက်အလက်ဖြင့် ပြင်ဆင်ပါ
+    // ==========================================
+    const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_PUBLISHED_CSV_LINK_HERE";
+    const PHONE_NUMBER = "09xxxxxxxxx"; // ဆက်သွယ်ရန် ဖုန်းနံပါတ်
+    const MESSENGER_ID = "your.page.username"; // Messenger Username (ဥပမာ m.me/ နောက်ကစာသား)
+
+    // Sheet Link မထည့်ရသေးခင် နမူနာပစ္စည်းများ ပြသထားခြင်း
+    const DEMO_PRODUCTS = [
+      {
+        name: "DC Power Jack Socket (5.5x2.1mm Nut Type)",
+        price: "500 Ks",
+        category: "Connectors",
+        image: "https://via.placeholder.com/400x400/ff9800/ffffff?text=DC+Jack+Socket",
+        status: "In Stock"
+      },
+      {
+        name: "Tactile Push Button Switch (2-Pin)",
+        price: "200 Ks",
+        category: "Switches",
+        image: "https://via.placeholder.com/400x400/d32f2f/ffffff?text=Tactile+Switch",
+        status: "In Stock"
+      },
+      {
+        name: "USB Type-A Male DIY Connector (Black Cover)",
+        price: "600 Ks",
+        category: "Connectors",
+        image: "https://via.placeholder.com/400x400/f57c00/ffffff?text=USB+DIY+Plug",
+        status: "In Stock"
+      }
+    ];
+
+    let allProducts = [];
+    let selectedCategory = "All";
+
+    // CSV Parser
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/);
+      const headers = rows[0].split(",").map(h => h.trim().toLowerCase());
+      return rows.slice(1).map(row => {
+        const values = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
+        let obj = {};
+        headers.forEach((h, i) => obj[h] = values[i] || "");
+        return obj;
+      }).filter(item => item.name);
+    }
+
+    async function loadProducts() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("YOUR_GOOGLE_SHEET")) {
+        allProducts = DEMO_PRODUCTS;
+        initUI();
+        return;
+      }
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csvText = await res.text();
+        allProducts = parseCSV(csvText);
+        initUI();
+      } catch (err) {
+        document.getElementById("productGrid").innerHTML =
+          `<div class="status-msg">စာရင်းရယူရာတွင် အမှားအယွင်းရှိနေပါသည်။ Sheet Link ကို ပြန်စစ်ပေးပါ။</div>`;
+      }
+    }
+
+    function initUI() {
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = cats.map(c => `
+        <button class="cat-btn ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c}')">
+          ${c === 'All' ? 'အားလုံး' : c}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = allProducts.filter(p => {
+        const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+        const matchSearch = p.name.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      const grid = document.getElementById("productGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="status-msg">ရှာဖွေသော ပစ္စည်း မတွေ့ပါ။</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isOut = (p.status || "").toLowerCase().includes("out");
+        const msgText = encodeURIComponent(`မင်္ဂလာပါ ဆွေ (DIY & Electronic) ခင်ဗျာ။ "${p.name}" (${p.price}) ဝယ်ယူချင်လို့ပါ။`);
+        return `
+          <div class="card">
+            <div class="card-img-wrap">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onclick="openModal('${p.image}')">
+              <span class="badge ${isOut ? 'out' : 'in'}">${isOut ? 'ပစ္စည်းပြတ်' : 'ရှိသည်'}</span>
+            </div>
+            <div class="card-body">
+              <div class="cat-tag">${p.category || 'Electronic'}</div>
+              <div class="title">${p.name}</div>
+              <div class="price">${p.price}</div>
+              <div class="actions">
+                <a class="btn btn-msg" href="https://m.me/${MESSENGER_ID}?text=${msgText}" target="_blank">Messenger</a>
+                <a class="btn btn-call" href="tel:${PHONE_NUMBER}">ဖုန်းဆက်ရန်</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openModal(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    loadProducts();
+  </script>
+</body>
+</html>
