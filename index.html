@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ဆွေ - DIY & Electronic ပစ္စည်းအရောင်းဆိုင်</title>
+  <title id="pageTitle">ဆွေ (DIY & ELECTRONIC)</title>
   <style>
     :root {
       --primary: #d32f2f;
@@ -14,25 +14,23 @@
       --muted: #666666;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', 'Myanmar Text', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: white;
       text-align: center;
-      padding: 22px 16px;
+      padding: 20px 16px;
       border-bottom-left-radius: 22px;
       border-bottom-right-radius: 22px;
       box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25);
     }
-    header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: 0.5px; }
-    header p { font-size: 0.9rem; opacity: 0.95; margin-top: 4px; }
+    header h1 { font-size: 1.6rem; font-weight: 800; }
+    header p { font-size: 0.88rem; opacity: 0.95; margin-top: 4px; }
 
-    /* Search & Filter */
     .controls {
       max-width: 960px;
-      margin: 16px auto 10px;
+      margin: 14px auto 8px;
       padding: 0 14px;
       display: flex;
       flex-direction: column;
@@ -40,7 +38,7 @@
     }
     .search-box {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 15px;
       border: 1.5px solid #ffd8b8;
       border-radius: 12px;
       font-size: 0.95rem;
@@ -48,12 +46,7 @@
       background: white;
     }
     .search-box:focus { border-color: var(--primary); }
-    .categories {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .cat-btn {
       background: white;
       border: 1px solid #ffd8b8;
@@ -64,14 +57,8 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .cat-btn.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-      font-weight: bold;
-    }
+    .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: bold; }
 
-    /* Product Grid */
     .grid {
       max-width: 960px;
       margin: 10px auto;
@@ -94,15 +81,13 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: #fdfdfd;
+      background: #fafafa;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: zoom-in;
-    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
     .badge {
       position: absolute;
       top: 8px;
@@ -116,47 +101,151 @@
     .badge.in { background: #2e7d32; }
     .badge.out { background: #757575; }
 
-    .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
     .cat-tag { font-size: 0.72rem; color: var(--accent); font-weight: bold; }
-    .title { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
-    .price { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+    .title { font-size: 0.93rem; font-weight: 700; line-height: 1.35; }
+    .price { font-size: 1.02rem; font-weight: 800; color: var(--primary); }
 
-    .actions { display: flex; gap: 6px; margin-top: 6px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .btn {
-      flex: 1;
+      flex: 1 1 45%;
       text-align: center;
       text-decoration: none;
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: bold;
       color: white;
+      border: none;
+      cursor: pointer;
     }
     .btn-msg { background: #0084ff; }
+    .btn-viber { background: #7360f2; }
     .btn-call { background: #2e7d32; }
+    .btn-edit { background: #ef6c00; }
+    .btn-del { background: #c62828; }
 
-    .status-msg { text-align: center; padding: 40px 16px; color: var(--muted); grid-column: 1 / -1; }
+    /* Floating Admin Button */
+    .fab-admin {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1f2937;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      cursor: pointer;
+      z-index: 50;
+    }
 
-    /* Image Modal */
-    .modal {
+    /* Admin Drawer / Modal */
+    .panel-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.85);
-      z-index: 100;
+      background: rgba(0,0,0,0.6);
+      z-index: 90;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .panel-overlay.open { display: flex; }
+    .panel {
+      background: #fff;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 18px 16px 32px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .close-btn { background: #eee; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #f9f9f9;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: bold; margin-bottom: 4px; color: #333; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #ccc;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+    .preview-thumb {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      margin-top: 6px;
+      display: none;
+    }
+    .save-main-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .sec-btn {
+      background: #374151;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .img-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 120;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal.open { display: flex; }
-    .modal img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
+    .img-modal.open { display: flex; }
+    .img-modal img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>ဆွေ (DIY & ELECTRONIC)</h1>
-    <p>မြိုင်မြို့နယ်၊ ဓမ္မသာရကျေးရွာ • ကုန်ပစ္စည်းနှင့် ဈေးနှုန်းစာရင်း</p>
+    <h1 id="shopNameDisplay">ဆွေ (DIY & ELECTRONIC)</h1>
+    <p id="shopAddrDisplay">မြိုင်မြို့နယ်၊ ဓမ္မသာရကျေးရွာ • ကုန်ပစ္စည်းနှင့် ဈေးနှုန်းစာရင်း</p>
   </header>
 
   <div class="controls">
@@ -164,90 +253,160 @@
     <div class="categories" id="categoryBar"></div>
   </div>
 
-  <div class="grid" id="productGrid">
-    <div class="status-msg">ပစ္စည်းစာရင်းများ ရယူနေပါသည်...</div>
+  <div class="grid" id="productGrid"></div>
+
+  <button class="fab-admin" onclick="openAdmin()">⚙️ စီမံရန် (ပစ္စည်း / ဆိုင်)</button>
+
+  <!-- Admin Panel -->
+  <div class="panel-overlay" id="adminOverlay" onclick="if(event.target===this) closeAdmin()">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>စီမံခန့်ခွဲရန် Panel</h3>
+        <button class="close-btn" onclick="closeAdmin()">ပိတ်ရန် ✕</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabProdBtn" onclick="switchTab('prod')">📦 ပစ္စည်းထည့်/ပြင်</button>
+        <button class="tab-btn" id="tabShopBtn" onclick="switchTab('shop')">🏪 ဆိုင်နှင့် ဆက်သွယ်ရန်</button>
+        <button class="tab-btn" id="tabDataBtn" onclick="switchTab('data')">💾 Backup</button>
+      </div>
+
+      <!-- Tab 1: Product Form -->
+      <div id="tabProd">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="form-group">
+          <label>ပစ္စည်းအမည်</label>
+          <input type="text" id="pName" placeholder="ဥပမာ - DC Jack Socket 5.5x2.1mm">
+        </div>
+        <div class="form-group">
+          <label>ဈေးနှုန်း</label>
+          <input type="text" id="pPrice" placeholder="ဥပမာ - 500 Ks">
+        </div>
+        <div class="form-group">
+          <label>အမျိုးအစား (Category)</label>
+          <input type="text" id="pCategory" placeholder="ဥပမာ - Connectors, Switches, Battery">
+        </div>
+        <div class="form-group">
+          <label>လက်ကျန်အခြေအနေ</label>
+          <select id="pStatus">
+            <option value="In Stock">ရှိသည် (In Stock)</option>
+            <option value="Out of Stock">ပစ္စည်းပြတ် (Out of Stock)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ဖုန်းထဲမှ ပုံရွေးရန် (အလိုလို Size ညှိပေးပါမယ်)</label>
+          <input type="file" id="pFile" accept="image/*" onchange="handleImageFile(this)">
+          <img id="pPreview" class="preview-thumb" alt="Preview">
+        </div>
+        <div class="form-group">
+          <label>သို့မဟုတ် ပုံ Link (URL) တိုက်ရိုက်ထည့်ရန်</label>
+          <input type="text" id="pImageUrl" placeholder="https://... (သို့မဟုတ်) ဖုန်းထဲကပုံ ရွေးထားရင် အလိုလို ဖြည့်ပေးပါမယ်)" oninput="previewUrl(this.value)">
+        </div>
+        <button class="save-main-btn" id="saveProdBtn" onclick="saveProduct()">➕ စာရင်းထဲ ထည့်သွင်းမည်</button>
+      </div>
+
+      <!-- Tab 2: Shop & Contact Info -->
+      <div id="tabShop" style="display:none;">
+        <div class="form-group">
+          <label>ဆိုင်အမည်</label>
+          <input type="text" id="sName">
+        </div>
+        <div class="form-group">
+          <label>ဆိုင်လိပ်စာ / ဖော်ပြချက်</label>
+          <input type="text" id="sAddr">
+        </div>
+        <div class="form-group">
+          <label>ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label>
+          <input type="text" id="sPhone" placeholder="09xxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>Messenger Username (m.me/ နောက်က စာသား)</label>
+          <input type="text" id="sMessenger" placeholder="ဥပမာ - swe.diy.shop">
+        </div>
+        <div class="form-group">
+          <label>Viber Number (နိုင်ငံကုဒ်ပါ ထည့်ရန် - ဥပမာ 959xxxxxxxxx)</label>
+          <input type="text" id="sViber" placeholder="959xxxxxxxxx">
+        </div>
+        <button class="save-main-btn" onclick="saveShopInfo()">💾 ဆိုင်အချက်အလက် သိမ်းဆည်းမည်</button>
+      </div>
+
+      <!-- Tab 3: Backup & Restore -->
+      <div id="tabData" style="display:none;">
+        <p style="font-size:0.85rem; color:#555; margin-bottom:10px;">
+          ထည့်ထားသော ပစ္စည်းစာရင်းများ မပျောက်စေရန် File ထုတ်သိမ်းထားနိုင်ပြီး အခြားဖုန်းတွင် ပြန်သွင်းနိုင်ပါသည်။
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="sec-btn" onclick="exportJSON()">⬇️ စာရင်း Export (JSON)</button>
+          <label class="sec-btn" style="cursor:pointer;">
+            ⬆️ Import JSON <input type="file" accept=".json" style="display:none;" onchange="importJSON(this)">
+          </label>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="modal" id="imgModal" onclick="this.classList.remove('open')">
-    <img id="modalImg" src="" alt="Preview">
+  <!-- Full Image Preview -->
+  <div class="img-modal" id="imgModal" onclick="this.classList.remove('open')">
+    <img id="modalImg" src="" alt="Full Preview">
   </div>
 
   <script>
-    // ==========================================
-    // ၁။ ဒီနေရာ (၃) ခုကို မိမိအချက်အလက်ဖြင့် ပြင်ဆင်ပါ
-    // ==========================================
-    const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_PUBLISHED_CSV_LINK_HERE";
-    const PHONE_NUMBER = "09xxxxxxxxx"; // ဆက်သွယ်ရန် ဖုန်းနံပါတ်
-    const MESSENGER_ID = "your.page.username"; // Messenger Username (ဥပမာ m.me/ နောက်ကစာသား)
+    const STORAGE_PRODUCTS = "SWE_CATALOG_PRODUCTS_V1";
+    const STORAGE_SHOP = "SWE_CATALOG_SHOP_V1";
 
-    // Sheet Link မထည့်ရသေးခင် နမူနာပစ္စည်းများ ပြသထားခြင်း
-    const DEMO_PRODUCTS = [
+    const DEFAULT_SHOP = {
+      name: "ဆွေ (DIY & ELECTRONIC)",
+      addr: "မြိုင်မြို့နယ်၊ ဓမ္မသာရကျေးရွာ • ကုန်ပစ္စည်းနှင့် ဈေးနှုန်းစာရင်း",
+      phone: "",
+      messenger: "",
+      viber: ""
+    };
+
+    const DEFAULT_PRODUCTS = [
       {
         name: "DC Power Jack Socket (5.5x2.1mm Nut Type)",
         price: "500 Ks",
         category: "Connectors",
-        image: "https://via.placeholder.com/400x400/ff9800/ffffff?text=DC+Jack+Socket",
+        image: "",
         status: "In Stock"
       },
       {
         name: "Tactile Push Button Switch (2-Pin)",
         price: "200 Ks",
         category: "Switches",
-        image: "https://via.placeholder.com/400x400/d32f2f/ffffff?text=Tactile+Switch",
+        image: "",
         status: "In Stock"
       },
       {
         name: "USB Type-A Male DIY Connector (Black Cover)",
         price: "600 Ks",
         category: "Connectors",
-        image: "https://via.placeholder.com/400x400/f57c00/ffffff?text=USB+DIY+Plug",
+        image: "",
         status: "In Stock"
       }
     ];
 
-    let allProducts = [];
+    let shopInfo = JSON.parse(localStorage.getItem(STORAGE_SHOP)) || { ...DEFAULT_SHOP };
+    let products = JSON.parse(localStorage.getItem(STORAGE_PRODUCTS)) || [...DEFAULT_PRODUCTS];
     let selectedCategory = "All";
 
-    // CSV Parser
-    function parseCSV(text) {
-      const rows = text.trim().split(/\r?\n/);
-      const headers = rows[0].split(",").map(h => h.trim().toLowerCase());
-      return rows.slice(1).map(row => {
-        const values = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, "").trim());
-        let obj = {};
-        headers.forEach((h, i) => obj[h] = values[i] || "");
-        return obj;
-      }).filter(item => item.name);
+    function saveStorage() {
+      localStorage.setItem(STORAGE_SHOP, JSON.stringify(shopInfo));
+      localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
     }
 
-    async function loadProducts() {
-      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("YOUR_GOOGLE_SHEET")) {
-        allProducts = DEMO_PRODUCTS;
-        initUI();
-        return;
-      }
-      try {
-        const res = await fetch(SHEET_CSV_URL);
-        const csvText = await res.text();
-        allProducts = parseCSV(csvText);
-        initUI();
-      } catch (err) {
-        document.getElementById("productGrid").innerHTML =
-          `<div class="status-msg">စာရင်းရယူရာတွင် အမှားအယွင်းရှိနေပါသည်။ Sheet Link ကို ပြန်စစ်ပေးပါ။</div>`;
-      }
-    }
-
-    function initUI() {
-      renderCategories();
-      renderProducts();
+    function applyShopHeader() {
+      document.getElementById("pageTitle").textContent = shopInfo.name;
+      document.getElementById("shopNameDisplay").textContent = shopInfo.name;
+      document.getElementById("shopAddrDisplay").textContent = shopInfo.addr;
     }
 
     function renderCategories() {
-      const cats = ["All", ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+      const cats = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
       const bar = document.getElementById("categoryBar");
       bar.innerHTML = cats.map(c => `
-        <button class="cat-btn ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c}')">
-          ${c === 'All' ? 'အားလုံး' : c}
+        <button class="cat-btn ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${escapeHtml(c)}')">
+          ${c === 'All' ? 'အားလုံး' : escapeHtml(c)}
         </button>
       `).join("");
     }
@@ -258,36 +417,57 @@
       renderProducts();
     }
 
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
     function renderProducts() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = allProducts.filter(p => {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("productGrid");
+
+      const list = products.map((p, idx) => ({ ...p, _idx: idx })).filter(p => {
         const matchCat = selectedCategory === "All" || p.category === selectedCategory;
-        const matchSearch = p.name.toLowerCase().includes(query);
+        const matchSearch = (p.name || "").toLowerCase().includes(query) || (p.category || "").toLowerCase().includes(query);
         return matchCat && matchSearch;
       });
 
-      const grid = document.getElementById("productGrid");
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="status-msg">ရှာဖွေသော ပစ္စည်း မတွေ့ပါ။</div>`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:36px; color:#666;">ပစ္စည်းစာရင်း မရှိသေးပါ။ အောက်ညာဘက် "စီမံရန်" ခလုတ်မှ ထည့်သွင်းနိုင်ပါသည်။</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = list.map(p => {
         const isOut = (p.status || "").toLowerCase().includes("out");
-        const msgText = encodeURIComponent(`မင်္ဂလာပါ ဆွေ (DIY & Electronic) ခင်ဗျာ။ "${p.name}" (${p.price}) ဝယ်ယူချင်လို့ပါ။`);
+        const msgText = encodeURIComponent(`မင်္ဂလာပါ ${shopInfo.name} ခင်ဗျာ။ "${p.name}" (${p.price}) ဝယ်ယူချင်လို့ပါ။`);
+        const imgHtml = p.image
+          ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onclick="openImageModal('${escapeHtml(p.image)}')">`
+          : `<span style="font-size:0.82rem; color:#888; padding:10px; text-align:center;">ပုံမထည့်ရသေးပါ</span>`;
+
+        let contactBtns = "";
+        if (shopInfo.messenger) {
+          contactBtns += `<a class="btn btn-msg" href="https://m.me/${encodeURIComponent(shopInfo.messenger)}?text=${msgText}" target="_blank">Messenger</a>`;
+        }
+        if (shopInfo.viber) {
+          contactBtns += `<a class="btn btn-viber" href="viber://chat?number=${encodeURIComponent(shopInfo.viber)}">Viber</a>`;
+        }
+        if (shopInfo.phone) {
+          contactBtns += `<a class="btn btn-call" href="tel:${encodeURIComponent(shopInfo.phone)}">ဖုန်းဆက်</a>`;
+        }
+
         return `
           <div class="card">
             <div class="card-img-wrap">
-              <img src="${p.image}" alt="${p.name}" loading="lazy" onclick="openModal('${p.image}')">
+              ${imgHtml}
               <span class="badge ${isOut ? 'out' : 'in'}">${isOut ? 'ပစ္စည်းပြတ်' : 'ရှိသည်'}</span>
             </div>
             <div class="card-body">
-              <div class="cat-tag">${p.category || 'Electronic'}</div>
-              <div class="title">${p.name}</div>
-              <div class="price">${p.price}</div>
+              <div class="cat-tag">${escapeHtml(p.category || 'General')}</div>
+              <div class="title">${escapeHtml(p.name)}</div>
+              <div class="price">${escapeHtml(p.price)}</div>
               <div class="actions">
-                <a class="btn btn-msg" href="https://m.me/${MESSENGER_ID}?text=${msgText}" target="_blank">Messenger</a>
-                <a class="btn btn-call" href="tel:${PHONE_NUMBER}">ဖုန်းဆက်ရန်</a>
+                ${contactBtns}
+                <button class="btn btn-edit" onclick="editProduct(${p._idx})">ပြင်ရန်</button>
+                <button class="btn btn-del" onclick="deleteProduct(${p._idx})">ဖျက်ရန်</button>
               </div>
             </div>
           </div>
@@ -295,13 +475,180 @@
       }).join("");
     }
 
-    function openModal(src) {
+    function openImageModal(src) {
       document.getElementById("modalImg").src = src;
       document.getElementById("imgModal").classList.add("open");
     }
 
+    function openAdmin() {
+      document.getElementById("sName").value = shopInfo.name;
+      document.getElementById("sAddr").value = shopInfo.addr;
+      document.getElementById("sPhone").value = shopInfo.phone;
+      document.getElementById("sMessenger").value = shopInfo.messenger;
+      document.getElementById("sViber").value = shopInfo.viber;
+      document.getElementById("adminOverlay").classList.add("open");
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminOverlay").classList.remove("open");
+      resetProductForm();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabProd").style.display = tab === "prod" ? "block" : "none";
+      document.getElementById("tabShop").style.display = tab === "shop" ? "block" : "none";
+      document.getElementById("tabData").style.display = tab === "data" ? "block" : "none";
+
+      document.getElementById("tabProdBtn").classList.toggle("active", tab === "prod");
+      document.getElementById("tabShopBtn").classList.toggle("active", tab === "shop");
+      document.getElementById("tabDataBtn").classList.toggle("active", tab === "data");
+    }
+
+    function handleImageFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 650;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("pImageUrl").value = dataUrl;
+          previewUrl(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewUrl(url) {
+      const thumb = document.getElementById("pPreview");
+      if (url && url.trim()) {
+        thumb.src = url.trim();
+        thumb.style.display = "block";
+      } else {
+        thumb.style.display = "none";
+      }
+    }
+
+    function saveProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const price = document.getElementById("pPrice").value.trim();
+      const category = document.getElementById("pCategory").value.trim() || "General";
+      const status = document.getElementById("pStatus").value;
+      const image = document.getElementById("pImageUrl").value.trim();
+      const editIdx = parseInt(document.getElementById("editIndex").value, 10);
+
+      if (!name || !price) {
+        alert("ပစ္စည်းအမည်နှင့် ဈေးနှုန်းကို ထည့်သွင်းပေးပါ။");
+        return;
+      }
+
+      const item = { name, price, category, status, image };
+      if (editIdx >= 0 && products[editIdx]) {
+        products[editIdx] = item;
+      } else {
+        products.unshift(item);
+      }
+
+      saveStorage();
+      resetProductForm();
+      renderCategories();
+      renderProducts();
+      closeAdmin();
+    }
+
+    function editProduct(idx) {
+      const p = products[idx];
+      if (!p) return;
+      switchTab("prod");
+      document.getElementById("editIndex").value = idx;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pCategory").value = p.category || "";
+      document.getElementById("pStatus").value = p.status || "In Stock";
+      document.getElementById("pImageUrl").value = p.image || "";
+      previewUrl(p.image || "");
+      document.getElementById("saveProdBtn").textContent = "✅ ပြင်ဆင်ချက် သိမ်းဆည်းမည်";
+      document.getElementById("adminOverlay").classList.add("open");
+    }
+
+    function deleteProduct(idx) {
+      if (!confirm("ဒီပစ္စည်းကို စာရင်းထဲက ဖျက်မှာ သေချာပါသလား?")) return;
+      products.splice(idx, 1);
+      saveStorage();
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetProductForm() {
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pCategory").value = "";
+      document.getElementById("pStatus").value = "In Stock";
+      document.getElementById("pFile").value = "";
+      document.getElementById("pImageUrl").value = "";
+      document.getElementById("pPreview").style.display = "none";
+      document.getElementById("saveProdBtn").textContent = "➕ စာရင်းထဲ ထည့်သွင်းမည်";
+    }
+
+    function saveShopInfo() {
+      shopInfo.name = document.getElementById("sName").value.trim() || DEFAULT_SHOP.name;
+      shopInfo.addr = document.getElementById("sAddr").value.trim() || DEFAULT_SHOP.addr;
+      shopInfo.phone = document.getElementById("sPhone").value.trim();
+      shopInfo.messenger = document.getElementById("sMessenger").value.trim();
+      shopInfo.viber = document.getElementById("sViber").value.trim();
+      saveStorage();
+      applyShopHeader();
+      renderProducts();
+      closeAdmin();
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify({ shopInfo, products }, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "swe-catalog-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.shopInfo) shopInfo = { ...DEFAULT_SHOP, ...parsed.shopInfo };
+          if (Array.isArray(parsed.products)) products = parsed.products;
+          saveStorage();
+          applyShopHeader();
+          renderCategories();
+          renderProducts();
+          alert("စာရင်းများ ပြန်သွင်းပြီးပါပြီ။");
+          closeAdmin();
+        } catch {
+          alert("JSON File ဖတ်မရပါ။");
+        }
+      };
+      reader.readAsText(file);
+    }
+
     document.getElementById("searchInput").addEventListener("input", renderProducts);
-    loadProducts();
+    applyShopHeader();
+    renderCategories();
+    renderProducts();
   </script>
 </body>
 </html>
